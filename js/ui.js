@@ -17,6 +17,7 @@
     plus: '<path d="M12 5v14M5 12h14"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     print: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
     camera: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
@@ -692,7 +693,7 @@
     check() { if (this.reg && navigator.onLine) this.reg.update().catch(() => {}); },
     /* 安全時機：沒在填表單／編輯、沒有開著的對話框、掃描或導引畫面 */
     safe() {
-      if (document.querySelector('.modal-wrap, .scan-wrap, .sm-wrap, .ocr-busy, .tour-card, .login-wrap')) return false;
+      if (document.querySelector('.modal-wrap, .scan-wrap, .sm-wrap, .ocr-busy, .tour-card, .login-wrap, .pp-wrap')) return false;
       const a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
       const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
@@ -754,5 +755,42 @@
     const imgs = [...area.querySelectorAll('img')];
     Promise.all(imgs.map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))))
       .then(() => setTimeout(() => window.print(), 80));
+  };
+
+  /* ---------- 列印預覽（全螢幕）：看到的就是印出來的樣子，確認後再列印 ---------- */
+  XY.printPreview = ({ html, title = '列印', heading = '列印預覽', landscape = false, size = 'A4' }) => {
+    const pw = landscape ? (size === 'A3' ? 1500 : 1010) : 720; // 紙張排版寬度（px）
+    const wrap = document.createElement('div');
+    wrap.className = 'pp-wrap';
+    const pages = (html.match(/class="[^"]*\bpr-page\b/g) || []).length || 1;
+    wrap.innerHTML = `
+      <div class="pp-bar">
+        <button class="icon-btn" data-close aria-label="關閉">${XY.icon('close')}</button>
+        <div class="pp-t"><b>${esc(heading)}</b><small>${size} ${landscape ? '橫向' : '直向'}・共 ${pages} 頁</small></div>
+        <button class="btn primary sm" id="pp-print">${XY.icon('print')}列印／存 PDF</button>
+      </div>
+      <div class="pp-scroll"><div class="pp-paper"><div class="pv-a4 pp-a4" style="width:${pw}px">${html}</div></div></div>`;
+    document.body.appendChild(wrap);
+    document.body.classList.add('locked');
+    requestAnimationFrame(() => wrap.classList.add('show'));
+    const a4 = wrap.querySelector('.pp-a4');
+    const fit = () => {
+      if (!wrap.isConnected) return window.removeEventListener('resize', fit);
+      const avail = wrap.querySelector('.pp-scroll').clientWidth - 36;
+      a4.style.zoom = Math.min(1, avail / pw);
+    };
+    window.addEventListener('resize', fit);
+    fit();
+    const close = () => {
+      wrap.classList.remove('show');
+      document.body.classList.remove('locked');
+      setTimeout(() => wrap.remove(), 200);
+      window.removeEventListener('resize', fit);
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', onKey); } };
+    document.addEventListener('keydown', onKey);
+    wrap.querySelector('[data-close]').onclick = close;
+    wrap.querySelector('#pp-print').onclick = () => XY.printHTML(html, title, landscape, size);
+    return { close };
   };
 })();

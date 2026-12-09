@@ -67,3 +67,6 @@
 .pr-sch .pr-sign { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #000; margin-top: 4mm; }
 .pr-sch .pr-sign div { height: 18mm; padding: 1.5mm 3mm; border-right: 1px solid #000; }
 .pr-sch .pr-sign div:last-child { border-right: 0; }
+
+/* 施工日誌：左欄標題不換行 */
+.pr-log .pr-table th { white-space: nowrap; }

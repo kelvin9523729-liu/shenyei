@@ -58,7 +58,7 @@
         </div>
         <div class="toolbar log-tools">
           <span class="muted">${logs.length ? `最近 ${logs.length} 篇` : ''}</span>
-          <button class="btn ghost sm" id="range" ${logs.length ? '' : 'disabled'}>${XY.icon('print')}區間列印／PDF</button>
+          <button class="btn ghost sm" id="range" ${logs.length ? '' : 'disabled'}>${XY.icon('print')}區間預覽／列印</button>
           <button class="btn ghost sm" id="xlsx" ${logs.length ? '' : 'disabled'}>${XY.icon('download')}匯出 Excel</button>
         </div>
         <div class="list">
@@ -121,7 +121,7 @@
       XY.toast(`整理 ${r.list.length} 篇日誌…`);
       const sheets = [];
       for (const l of r.list) sheets.push(await sheetHTML(l));
-      XY.printHTML(sheets.join(''), `施工日誌_${r.a}_${r.b}`);
+      XY.printPreview({ html: sheets.join(''), title: `施工日誌_${r.a}_${r.b}`, heading: `施工日誌 ${r.a}～${r.b}` });
     };
     $('#xlsx').onclick = async () => {
       const r = await askRange('匯出 Excel', '匯出');
@@ -150,7 +150,7 @@
           <tr><th>日期</th><td>${XY.rocDate(l.date)}（${wday(l.date)}）</td><th>天氣</th><td>上午：${wLabel(l.wxAm)}　下午：${wLabel(l.wxPm)}</td></tr>
         </table>
         <table class="pr-table">
-          <tr><th style="width:17%">出工</th><td>${crew.length ? crew.map((c) => `${esc(c.t)} ${esc(c.n)} 人`).join('、') + `　<b>合計 ${crewTotal(l)} 人</b>` : '<span class="pr-none">無</span>'}</td></tr>
+          <tr><th style="width:19%">出工</th><td>${crew.length ? crew.map((c) => `${esc(c.t)} ${esc(c.n)} 人`).join('、') + `　<b>合計 ${crewTotal(l)} 人</b>` : '<span class="pr-none">無</span>'}</td></tr>
           <tr><th>機具</th><td>${equip.length ? equip.map((c) => `${esc(c.t)} ${esc(c.n)} 台`).join('、') : '<span class="pr-none">無</span>'}</td></tr>
           <tr><th>今日施作項目</th>${pre(l.work)}</tr>
           <tr><th>材料進場／試驗</th>${pre(l.material)}</tr>
@@ -209,7 +209,7 @@
         <div class="card"><h3 class="card-h">${XY.icon('camera')}施工照片</h3><div class="photos" id="l-ph"></div></div>
         <div class="sticky-actions">
           <button class="btn danger-ghost" id="del" aria-label="刪除">${XY.icon('trash')}</button>
-          <button class="btn ghost" id="print">${XY.icon('print')}列印</button>
+          <button class="btn ghost" id="print">${XY.icon('eye')}預覽／列印</button>
           <button class="btn primary grow" id="save">${XY.icon('save')}儲存</button>
         </div>
       </div>`;
@@ -260,7 +260,7 @@
     $('#print').onclick = async () => {
       read();
       await XY.store.flush();
-      XY.printHTML(await sheetHTML(l), `施工日誌_${l.date}`);
+      XY.printPreview({ html: await sheetHTML(l), title: `施工日誌_${l.date}`, heading: `施工日誌 ${l.date}` });
     };
   }
 
