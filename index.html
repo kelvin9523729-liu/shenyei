@@ -31,6 +31,7 @@
   <script src="js/tour.js"></script>
   <script src="js/scan.js"></script>
   <script src="js/ocr.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/pages/home.js"></script>
   <script src="js/pages/self-check.js"></script>
   <script src="js/pages/defects.js"></script>
@@ -89,6 +90,8 @@
       await XY.store.load();
       // 版本號變了：先保留一份更新前的資料，再開始使用新版
       const snap = await XY.store.checkUpgrade().catch(() => null);
+      document.getElementById('app').innerHTML = '';
+      await XY.auth.gate(); // 先登入才顯示內容
       window.addEventListener('hashchange', XY.render);
       XY.render();
       XY.pwa.init();

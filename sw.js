@@ -4,12 +4,12 @@
  * - 外部函式庫（pdf.js）：快取優先
  * 每次修改程式後請把 VERSION 加一（js/version.js 的 XY.BUILD 也要同步），手機端才會偵測到新版本
  */
-const VERSION = '2026.12.09-15';
+const VERSION = '2026.12.09-16';
 const CACHE = 'xunyi-' + VERSION;
 const FILES = [
   './', 'index.html', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest',
   'css/app.css', 'css/print.css',
-  'js/version.js', 'js/store.js', 'js/ui.js', 'js/viewer.js', 'js/data-checklists.js', 'js/changelog.js', 'js/xlsx.js', 'js/i18n-check.js', 'js/input-history.js', 'js/tour.js', 'js/scan.js', 'js/ocr.js',
+  'js/version.js', 'js/store.js', 'js/ui.js', 'js/viewer.js', 'js/data-checklists.js', 'js/changelog.js', 'js/xlsx.js', 'js/i18n-check.js', 'js/input-history.js', 'js/tour.js', 'js/scan.js', 'js/ocr.js', 'js/auth.js',
   'js/pages/home.js', 'js/pages/self-check.js', 'js/pages/defects.js', 'js/pages/plan-notes.js',
   'js/pages/overlay.js', 'js/pages/rebar.js', 'js/pages/daily-log.js', 'js/pages/schedule.js',
 ];

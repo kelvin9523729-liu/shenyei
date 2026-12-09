@@ -692,7 +692,7 @@
     check() { if (this.reg && navigator.onLine) this.reg.update().catch(() => {}); },
     /* 安全時機：沒在填表單／編輯、沒有開著的對話框、掃描或導引畫面 */
     safe() {
-      if (document.querySelector('.modal-wrap, .scan-wrap, .sm-wrap, .ocr-busy, .tour-card')) return false;
+      if (document.querySelector('.modal-wrap, .scan-wrap, .sm-wrap, .ocr-busy, .tour-card, .login-wrap')) return false;
       const a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
       const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);

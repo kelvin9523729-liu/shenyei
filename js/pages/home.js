@@ -112,18 +112,23 @@
           <pattern id="g-l" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="80" height="80" fill="url(#g-s)"/><path d="M80 0H0V80" fill="none" stroke="rgba(255,255,255,.12)"/></pattern>
         </defs><rect width="100%" height="100%" fill="url(#g-l)"/></svg>
         <svg class="hero-city" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 90V62h28V40h22v22h16V28h30v34h14V50h24v40zM148 90V34l20-12 20 12v56zM200 90V54h18V18h26v36h14V44h30v46zM300 90V30h40v60zM350 90V58h14V8l6-8 6 8v50h14v32zM400 90V46h34v44zM444 90V26h22v-8h12v8h22v64zM512 90V52h26V36h30v54zM576 90V64h24v26z" fill="rgba(10,16,48,.55)"/>
+          <path d="M0 90V62h28V40h22v22h16V28h30v34h14V50h24v40zM148 90V34l20-12 20 12v56zM200 90V54h18V18h26v36h14V44h30v46zM300 90V30h40v60zM350 90V58h14V8l6-8 6 8v50h14v32zM400 90V46h34v44zM444 90V26h22v-8h12v8h22v64zM512 90V52h26V36h30v54zM576 90V64h24v26z" fill="rgba(110,18,58,.32)"/>
         </svg>
         <div class="hero-top">
           <span class="hero-date">${XY.icon('calendar')} <span id="hero-day">${d.getMonth() + 1}/${d.getDate()}（${week}）</span>
-            <span class="hero-clock">${XY.icon('clock')}<b id="hero-time"></b></span>
-            <button class="hero-guide" data-act="tour">${XY.icon('info')}導引</button></span>
-          <button class="site-chip light" data-act="switch-site">${XY.icon('building')}<span>${esc(site ? site.name : '建立工地')}</span></button>
+            <span class="hero-clock">${XY.icon('clock')}<b id="hero-time"></b></span></span>
+          <div class="hero-right">
+            <button class="site-chip light" data-act="switch-site">${XY.icon('building')}<span>${esc(site ? site.name : '建立工地')}</span></button>
+            <div class="hero-mini">
+              <button class="hero-guide" data-act="tour">${XY.icon('info')}導引</button>
+              <button class="hero-guide" id="acct-btn">${XY.icon('users')}${esc(XY.auth.currentUser())}${XY.auth.isDefault() ? '<i class="dot"></i>' : ''}</button>
+            </div>
+          </div>
         </div>
         <div class="hero-main">
           <div class="mascot-wrap">${XY.mascot(150)}</div>
-          <h1 class="brand"><span>巡邑</span>營造<b class="brand-tb">工具箱${XY.changelog && XY.changelog[0] ? `<button class="ver-badge" id="ver-badge" title="查看更新內容">v${XY.esc(XY.changelog[0].ver)}</button>` : ''}</b></h1>
-          <p class="tagline">工地巡查隨身帶・離線也能用</p>
+          <h1 class="brand"><span>工地</span><b class="brand-tb">巡查箱${XY.changelog && XY.changelog[0] ? `<button class="ver-badge" id="ver-badge" title="查看更新內容">v${XY.esc(XY.changelog[0].ver)}</button>` : ''}</b></h1>
+          <p class="tagline">隨帶隨查　無所不能</p>
         </div>
         <div class="stats">
           <a class="stat" href="#/self-check"><b>${recs.length}</b><span>檢查紀錄</span></a>
@@ -181,6 +186,7 @@
     tick();
     XY._clock = setInterval(tick, 1000);
 
+    app.querySelector('#acct-btn').onclick = () => XY.auth.changeDialog();
     app.querySelector('#bk-out').onclick = () => XY.backup();
     app.querySelector('#bk-snap').onclick = () => snapDialog(app);
     app.querySelector('#bk-in').onclick = async () => {
