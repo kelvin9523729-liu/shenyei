@@ -1,0 +1,69 @@
+/* 列印樣式：列印時只顯示 #print-area */
+@media print {
+  body.printing > *:not(#print-area) { display: none !important; }
+  body.printing { background: #fff !important; }
+  body.printing #print-area { display: block !important; }
+}
+
+#print-area { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif; color: #000; font-size: 11pt; }
+.pr-sheet { width: 100%; }
+.pr-company { text-align: center; font-size: 12pt; letter-spacing: .1em; }
+.pr-title { text-align: center; font-size: 18pt; margin: 2mm 0 4mm; letter-spacing: .2em; }
+.pr-sub { font-size: 10pt; margin-bottom: 3mm; }
+.pr-meta, .pr-table, .pr-sign { width: 100%; border-collapse: collapse; margin-bottom: 3mm; }
+.pr-meta th, .pr-meta td, .pr-table th, .pr-table td, .pr-sign th, .pr-sign td { border: 1px solid #000; padding: 1.6mm 2mm; vertical-align: middle; text-align: left; }
+.pr-meta th, .pr-sign th { width: 15%; background: #f0f0f0; text-align: center; white-space: nowrap; }
+.pr-table thead th { background: #f0f0f0; text-align: center; }
+.pr-table tbody th { background: #f7f7f7; text-align: center; }
+.pr-table tr { page-break-inside: avoid; }
+.pr-table .c { text-align: center; }
+.pr-table .ng { font-weight: 700; }
+.pr-table small { color: #333; }
+.pr-table .pre { white-space: pre-wrap; }
+.pr-remark { border: 1px solid #000; padding: 2mm; min-height: 14mm; margin-bottom: 3mm; white-space: pre-wrap; }
+.pr-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-bottom: 3mm; }
+.pr-photos figure { margin: 0; border: 1px solid #000; padding: 1.5mm; page-break-inside: avoid; }
+.pr-photos img { width: 100%; height: 55mm; object-fit: contain; display: block; }
+.pr-photos figcaption { text-align: center; font-size: 9pt; }
+.pr-sign td { height: 20mm; width: 35%; text-align: center; }
+.pr-sign img { max-height: 18mm; max-width: 100%; }
+.pr-note { font-size: 9pt; color: #333; }
+.pr-page { page-break-after: always; break-after: page; }
+.pr-page:last-child { page-break-after: auto; break-after: auto; }
+.pr-h2 { font-size: 12pt; margin: 4mm 0 2mm; border-left: 3px solid #000; padding-left: 2mm; }
+.pr-none { color: #777; }
+.pr-log .pr-table th { width: 17%; }
+
+/* 自主檢查表：多語、照片表 */
+.pr-tr { font-size: .78em; font-weight: 400; color: #333; letter-spacing: 0; }
+.sc-title small { display: block; font-size: 11pt; letter-spacing: .05em; margin-top: 1mm; }
+.pr-sc-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1mm 6mm; border: 1px solid #000; border-bottom: 0; padding: 1.6mm 2mm; font-size: 9.5pt; }
+.pr-sc-bar + .pr-table { margin-top: 0; }
+.pr-leg2 { font-size: 9pt; }
+.pr-res { font-size: 13pt; font-weight: 700; }
+.pr-res.ng { color: #000; }
+.pr-phtable { width: 100%; border-collapse: collapse; }
+.pr-phtable > tbody > tr, .pr-phtable > tr { page-break-inside: avoid; }
+.pr-phtable > tbody > tr > td, .pr-phtable > tr > td { border: 1px solid #000; padding: 1.5mm; vertical-align: top; }
+.pr-ph-img { width: 55%; }
+.pr-ph-img img { width: 100%; height: 62mm; object-fit: contain; display: block; }
+.pr-ph-info table { width: 100%; border-collapse: collapse; }
+.pr-ph-info th, .pr-ph-info td { border: 1px solid #666; padding: 1.2mm 1.5mm; text-align: left; font-size: 9.5pt; vertical-align: top; }
+.pr-ph-info th { width: 34%; background: #f0f0f0; white-space: nowrap; }
+.pr-pageno { text-align: center; font-size: 9pt; margin-top: 2mm; }
+
+/* 施工進度表（A3 橫向） */
+.pr-sch { font-size: 9pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pr-sch .pr-meta { display: flex; flex-wrap: wrap; gap: 2mm 8mm; border: 1px solid #000; padding: 2mm 3mm; }
+.pr-sch .pr-gantt svg { width: 100%; height: auto; display: block; border: 1px solid #000; }
+.pr-sch .pr-gantt { margin-bottom: 4mm; }
+.pr-sch-bottom { display: grid; grid-template-columns: 1.35fr 1fr; gap: 5mm; align-items: start; }
+.pr-sch .pr-table td, .pr-sch .pr-table th { padding: 1mm 1.6mm; font-size: 8.5pt; }
+.pr-curve { border: 1px solid #000; padding: 2mm; page-break-inside: avoid; }
+.pr-curve svg { width: 100%; height: auto; display: block; }
+.pr-curve .s-cross, .pr-curve .s-hit { display: none; }
+.pr-leg { float: right; font-size: 8.5pt; }
+.pr-leg i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 3px; }
+.pr-sch .pr-sign { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #000; margin-top: 4mm; }
+.pr-sch .pr-sign div { height: 18mm; padding: 1.5mm 3mm; border-right: 1px solid #000; }
+.pr-sch .pr-sign div:last-child { border-right: 0; }

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- 巡邑營造 App 圖示：飛彈抱住「巡邑」 -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A3A8C"/><stop offset="1" stop-color="#121A42"/></linearGradient>
+    <linearGradient id="k-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7C8BFF"/><stop offset=".45" stop-color="#4D5BF0"/><stop offset="1" stop-color="#2B379C"/></linearGradient>
+    <linearGradient id="k-nose" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB089"/><stop offset=".5" stop-color="#FF7A45"/><stop offset="1" stop-color="#D9461A"/></linearGradient>
+    <linearGradient id="k-fin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8A5B"/><stop offset="1" stop-color="#C93C15"/></linearGradient>
+    <linearGradient id="k-flame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".35" stop-color="#FFB547"/><stop offset="1" stop-color="#F0592A" stop-opacity="0"/></linearGradient>
+    <linearGradient id="k-text" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3D2"/><stop offset=".5" stop-color="#FF8A5B"/><stop offset="1" stop-color="#E04420"/></linearGradient>
+    <linearGradient id="k-arm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6B7BFF"/><stop offset="1" stop-color="#3442B8"/></linearGradient>
+    <radialGradient id="k-glass" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#E9FBFF"/><stop offset=".55" stop-color="#7FD8F0"/><stop offset="1" stop-color="#2B8FB8"/></radialGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <g transform="translate(6 22)">
+    <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".45"><path d="M212 168l22 14M196 184l16 10M228 150l18 12"/></g>
+    <g transform="translate(140 76) rotate(35)">
+      <path d="M82 -12C100 -12 116 -5 132 0C116 5 100 12 82 12Z" fill="url(#k-flame)"/>
+      <path d="M48 20L80 50H92L74 20Z" fill="url(#k-fin)"/>
+      <rect x="-54" y="-22" width="134" height="44" rx="12" fill="url(#k-body)"/>
+      <rect x="76" y="-16" width="10" height="32" rx="3" fill="#202A70"/>
+      <path d="M-92 0C-80 -18 -68 -22 -50 -22V22C-68 22 -80 18 -92 0Z" fill="url(#k-nose)"/>
+      <path d="M-84 -6C-76 -15 -66 -18 -56 -18" stroke="#FFE3D2" stroke-width="3.5" stroke-linecap="round" fill="none" opacity=".9"/>
+      <rect x="-50" y="-22" width="7" height="44" fill="#FFFFFF" opacity=".9"/>
+      <rect x="52" y="-22" width="6" height="44" fill="#FFFFFF" opacity=".75"/>
+      <path d="M-40 -14H70" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".28"/>
+      <path d="M48 -20L80 -50H92L74 -20Z" fill="url(#k-fin)"/>
+      <path d="M34 4L62 26H72L58 4Z" fill="#FFB089" opacity=".95"/>
+      <circle cx="-22" cy="-2" r="11" fill="#202A70"/>
+      <circle cx="-22" cy="-2" r="8" fill="url(#k-glass)"/>
+      <circle cx="-25" cy="-5" r="2.4" fill="#FFFFFF"/>
+      <circle cx="6" cy="-2" r="5" fill="#202A70" opacity=".55"/>
+      <circle cx="24" cy="-2" r="5" fill="#202A70" opacity=".55"/>
+    </g>
+    <path d="M120 92C146 100 166 122 162 152" stroke="#0E1433" stroke-width="19" stroke-linecap="round" fill="none"/>
+    <path d="M120 92C146 100 166 122 162 152" stroke="url(#k-arm)" stroke-width="13" stroke-linecap="round" fill="none"/>
+    <text x="84" y="186" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif" font-weight="900" font-size="64" letter-spacing="2" fill="url(#k-text)" stroke="#0E1433" stroke-width="9" stroke-linejoin="round" paint-order="stroke">巡邑</text>
+    <ellipse cx="162" cy="164" rx="17" ry="20" fill="#0E1433"/>
+    <ellipse cx="162" cy="164" rx="13" ry="16" fill="url(#k-arm)"/>
+    <g stroke="#0E1433" stroke-width="2.5">
+      <rect x="136" y="146" width="24" height="10" rx="5" fill="#5F6DFF"/>
+      <rect x="134" y="158" width="26" height="10" rx="5" fill="#5463F5"/>
+      <rect x="136" y="170" width="24" height="10" rx="5" fill="#4654DE"/>
+    </g>
+    <path d="M34 196C60 206 120 206 150 194" stroke="#0E1433" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <path d="M34 196C60 206 120 206 150 194" stroke="url(#k-arm)" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <circle cx="30" cy="192" r="9" fill="#0E1433"/><circle cx="30" cy="192" r="6" fill="#6B7BFF"/>
+  </g>
+</svg>

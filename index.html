@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1B2559">
+  <meta name="description" content="巡邑營造工具箱：自主檢查表、缺失追蹤、平面圖巡查、疊圖比對、鋼筋快查、施工日誌，離線可用。">
+  <title>巡邑營造工具箱</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="巡邑工具箱">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <main id="app" class="app"><div class="boot">載入中…</div></main>
+
+  <script src="js/version.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/data-checklists.js"></script>
+  <script src="js/changelog.js"></script>
+  <script src="js/xlsx.js"></script>
+  <script src="js/i18n-check.js"></script>
+  <script src="js/input-history.js"></script>
+  <script src="js/tour.js"></script>
+  <script src="js/scan.js"></script>
+  <script src="js/ocr.js"></script>
+  <script src="js/pages/home.js"></script>
+  <script src="js/pages/self-check.js"></script>
+  <script src="js/pages/defects.js"></script>
+  <script src="js/pages/plan-notes.js"></script>
+  <script src="js/pages/overlay.js"></script>
+  <script src="js/pages/rebar.js"></script>
+  <script src="js/pages/daily-log.js"></script>
+  <script src="js/pages/schedule.js"></script>
+  <script>
+    (async () => {
+      // 程式檔沒載入（例如被當成單一檔案預覽、或檔案不完整）：顯示原因與正確開啟方式，不要一直卡在「載入中」
+      if (!window.XY || !XY.store || !XY.render) {
+        var url = 'http://127.0.0.1:5180/';
+        var target = url + (location.hash || '');
+        document.getElementById('app').innerHTML =
+          '<div class="boot-fail">' +
+          '<h2>正在開啟巡邑營造工具箱…</h2>' +
+          '<p id="bf-msg">偵測本機伺服器中，找到後會自動切換過去。</p>' +
+          '<a class="btn primary" href="' + target + '">立即開啟</a>' +
+          '<small>' + url + '（沒有自動切換時，請按上方按鈕或把網址貼到瀏覽器網址列）</small>' +
+          '<small>若一直等不到，請先在專案資料夾執行：python serve.py</small>' +
+          '</div>';
+        // 伺服器有回應就自動跳轉；沒開就每 2 秒再試一次，開起來後自動進入
+        var tries = 0;
+        var go = function () {
+          try { location.replace(target); } catch (e) { /* 預覽環境禁止跳轉，保留按鈕 */ }
+        };
+        var probe = function () {
+          var ctl = new AbortController();
+          var t = setTimeout(function () { ctl.abort(); }, 1500);
+          fetch(url + 'manifest.webmanifest?ping=' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: ctl.signal })
+            .then(function () { clearTimeout(t); document.getElementById('bf-msg').textContent = '已找到伺服器，切換中…'; go(); })
+            .catch(function () {
+              clearTimeout(t);
+              tries++;
+              var m = document.getElementById('bf-msg');
+              if (m) m.textContent = '還找不到本機伺服器（已等待 ' + tries * 2 + ' 秒），請執行 python serve.py，開好後會自動進入。';
+              setTimeout(probe, 2000);
+            });
+        };
+        // 檔案預覽（data: 或 file:）多半連不到網路，偵測一定失敗 → 直接嘗試跳轉；
+        // 被擋下時改開新視窗，仍不行就保留按鈕並持續偵測
+        if (location.protocol === 'data:' || location.protocol === 'file:' || location.origin === 'null') {
+          go();
+          setTimeout(function () {
+            var w = null;
+            try { w = window.open(target, '_blank'); } catch (e) { /* 被擋 */ }
+            var m = document.getElementById('bf-msg');
+            if (m) m.textContent = w ? '已在新視窗開啟巡邑營造工具箱。' : '預覽視窗無法自動切換，請按下方「立即開啟」。';
+          }, 800);
+        } else {
+          probe();
+        }
+        return;
+      }
+      await XY.store.load();
+      // 版本號變了：先保留一份更新前的資料，再開始使用新版
+      const snap = await XY.store.checkUpgrade().catch(() => null);
+      window.addEventListener('hashchange', XY.render);
+      XY.render();
+      XY.pwa.init();
+      if (XY.tour) XY.tour.auto();
+      if (snap) XY.toast('已更新到新版本，更新前的資料已自動保留（首頁「資料備份」可還原）', 'ok');
+    })();
+  </script>
+</body>
+</html>
