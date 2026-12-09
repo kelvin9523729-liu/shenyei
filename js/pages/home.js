@@ -115,7 +115,8 @@
           <path d="M0 90V62h28V40h22v22h16V28h30v34h14V50h24v40zM148 90V34l20-12 20 12v56zM200 90V54h18V18h26v36h14V44h30v46zM300 90V30h40v60zM350 90V58h14V8l6-8 6 8v50h14v32zM400 90V46h34v44zM444 90V26h22v-8h12v8h22v64zM512 90V52h26V36h30v54zM576 90V64h24v26z" fill="rgba(10,16,48,.55)"/>
         </svg>
         <div class="hero-top">
-          <span class="hero-date">${XY.icon('calendar')} ${d.getMonth() + 1}/${d.getDate()}（${week}）
+          <span class="hero-date">${XY.icon('calendar')} <span id="hero-day">${d.getMonth() + 1}/${d.getDate()}（${week}）</span>
+            <span class="hero-clock">${XY.icon('clock')}<b id="hero-time"></b></span>
             <button class="hero-guide" data-act="tour">${XY.icon('info')}導引</button></span>
           <button class="site-chip light" data-act="switch-site">${XY.icon('building')}<span>${esc(site ? site.name : '建立工地')}</span></button>
         </div>
@@ -167,6 +168,18 @@
     if (allBtn) allBtn.onclick = () => showAllNews(app);
     const vb = app.querySelector('#ver-badge');
     if (vb) vb.onclick = () => showAllNews(app);
+
+    // 即時時鐘：每秒更新；離開首頁就停止；跨過午夜時日期也跟著換
+    clearInterval(XY._clock);
+    const tick = () => {
+      const t = document.getElementById('hero-time');
+      if (!t) { clearInterval(XY._clock); return; }
+      const n = new Date(), p = (v) => String(v).padStart(2, '0');
+      t.textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      document.getElementById('hero-day').textContent = `${n.getMonth() + 1}/${n.getDate()}（${'日一二三四五六'[n.getDay()]}）`;
+    };
+    tick();
+    XY._clock = setInterval(tick, 1000);
 
     app.querySelector('#bk-out').onclick = () => XY.backup();
     app.querySelector('#bk-snap').onclick = () => snapDialog(app);

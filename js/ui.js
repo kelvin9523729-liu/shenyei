@@ -39,6 +39,7 @@
     megaphone: '<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path d="M7.5 15l1.2 4.2"/>',
     gantt: '<path d="M3.5 4v16h17"/><rect x="6.5" y="5.5" width="8" height="3" rx="1.2"/><rect x="10" y="10.5" width="8.5" height="3" rx="1.2"/><rect x="8" y="15.5" width="5.5" height="3" rx="1.2"/>',
     chart: '<path d="M3.5 4v16h17"/><path d="M6.5 17c3-.5 4.5-3 6-6.5S16 5 19.5 5"/><circle cx="12.5" cy="10.5" r="1.3"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     scanDoc: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M9 7.5h4l2.5 2.5v6.5H9z"/><path d="M13 7.5V10h2.5"/>',
     scanText: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 9h8M8 12h8M8 15h5"/>',

@@ -871,6 +871,8 @@ label.field > span.has-ocr { display: flex; align-items: center; justify-content
 .tour-btns { display: flex; justify-content: space-between; margin-top: 10px; }
 .hero-guide { margin-left: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3); background: rgba(255, 255, 255, .1); color: #fff; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
 .hero-guide .ico { width: 14px; height: 14px; }
+.hero-clock { display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }
+.hero-clock b { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
 .subbar .off-pill { margin-left: auto; }
 
 /* ---------- 輸入記憶：最近 6 組 ---------- */
