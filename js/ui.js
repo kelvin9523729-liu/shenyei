@@ -264,7 +264,7 @@
         ${first ? '<p class="muted">工地名稱會印在每張檢查表與日誌上；之後可隨時從右上角切換或新增其他工地，各工地資料分開保存。</p>' : ''}
         ${sites.length ? `<div class="site-list">${list}</div><p class="swipe-hint">← 工地向左滑可編輯或刪除</p><div class="divider"><span>或新增工地</span></div>` : ''}
         <label class="field"><span>工地名稱${sites.length ? '' : '（必填）'}</span><input id="sd-name" placeholder="例如：八德水果公園新建工程"></label>
-        <label class="field"><span>公司名稱（印在表頭，可空白）</span><input id="sd-company" placeholder="例如：OO營造股份有限公司"></label>`,
+        <label class="field"><span>公司名稱（印在表頭，可空白）</span><input id="sd-company" placeholder="例如：○○營造股份有限公司"></label>`,
       actions: [
         ...(first ? [] : [{ label: '取消', value: null }]),
         {
