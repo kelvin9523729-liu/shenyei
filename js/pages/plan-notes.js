@@ -149,7 +149,7 @@
       const info = await planInfoDialog('圖面資料', { name: XY.lastFileName || '' });
       if (!info) return;
       const id = XY.uid();
-      await XY.store.putBlob(id, url);
+      await XY.store.putBlob(id, url, 'plan');
       const p = { id: XY.uid(), siteId: XY.state.currentSiteId, name: info.name || '未命名圖面', floor: info.floor, disc: info.disc, imageId: id, pins: [], createdAt: Date.now() };
       XY.state.plans.push(p);
       await XY.store.flush();

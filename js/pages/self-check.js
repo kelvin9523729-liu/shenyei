@@ -422,7 +422,7 @@
           ${head(`${P('photoRecord', true)}　${pg + 1} / ${pages}`)}
           <table class="pr-phtable">${part.map((s, j) => {
             const n = pg * PHOTOS_PER_PAGE + j + 1;
-            return `<tr><td class="pr-ph-img"><img src="${urls[n - 1]}"></td>
+            return `<tr><td class="pr-ph-img">${urls[n - 1] ? `<img src="${urls[n - 1]}">` : '（照片不在這台裝置）'}</td>
               <td class="pr-ph-info"><table>
                 <tr><th>${P('photoNo')}</th><td>${n}</td></tr>
                 <tr><th>${P('item')}</th><td>${s.i >= 0 ? `${s.i + 1}. ${s.p.hold ? '★ ' : ''}${esc(s.p.item)}` : P('otherPhotos', true)}</td></tr>

@@ -42,8 +42,8 @@
         ${snaps.length ? `<div class="snap-list">${snaps.map((s) => `
           <div class="snap" data-id="${s.id}">
             <div class="snap-main">
-              <b>${s.reason === 'restore' ? '還原前的資料' : '版本更新前'}<small>${fmt(s.at)}</small></b>
-              ${s.reason === 'update' ? `<small>版本 ${esc(s.from)} → ${esc(s.to)}</small>` : '<small>執行「還原」時自動保留</small>'}
+              <b>${s.reason === 'restore' ? '還原前的資料' : s.reason === 'import' ? '匯入前的資料' : '版本更新前'}<small>${fmt(s.at)}</small></b>
+              ${s.reason === 'update' ? `<small>版本 ${esc(s.from)} → ${esc(s.to)}</small>` : `<small>執行「${s.reason === 'import' ? '匯入' : '還原'}」時自動保留</small>`}
               <small>${sum(s.summary)}</small>
             </div>
             <div class="snap-acts">
@@ -152,10 +152,12 @@
 
       ${newsCard()}
 
+      ${XY.backupPills()}
       <section class="backup">
         <div>
           <b>資料備份</b>
-          <small>資料只存在這台裝置的瀏覽器中，建議定期匯出備份檔。每次版本更新前，也會自動保留一份更新前的資料。</small>
+          <small>資料只存在這台裝置的瀏覽器中，建議每週匯出一次完整備份。匯入時會比對新舊，舊備份不會蓋掉新資料。</small>
+          ${XY.backupStatusHTML()}
         </div>
         <div class="btn-row">
           <button class="btn ghost sm" id="bk-out">${XY.icon('download')}匯出</button>
@@ -189,18 +191,8 @@
     app.querySelector('#acct-btn').onclick = () => XY.auth.changeDialog();
     app.querySelector('#bk-out').onclick = () => XY.backup();
     app.querySelector('#bk-snap').onclick = () => snapDialog(app);
-    app.querySelector('#bk-in').onclick = async () => {
-      const [f] = await XY.pickFile('application/json,.json');
-      if (!f) return;
-      if (!(await XY.confirm('匯入會覆蓋目前所有資料，確定要匯入嗎？', '匯入', true))) return;
-      try {
-        await XY.store.importAll(JSON.parse(await f.text()));
-        XY.toast('匯入完成', 'ok');
-        XY.render();
-      } catch (e) {
-        XY.toast('匯入失敗：' + e.message, 'bad');
-      }
-    };
+    app.querySelector('#bk-in').onclick = () => XY.importBackup();
+
 
     // 延遲後再確認一次：仍在首頁、仍無工地、且沒有其他對話框開著才跳出
     if (!XY.state.sites.length) setTimeout(() => {

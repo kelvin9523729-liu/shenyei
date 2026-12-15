@@ -55,7 +55,7 @@
     const name = await XY.askName('疊圖名稱', '例如：水電圖、結構圖', XY.lastFileName || '');
     if (name === null) return null;
     const imageId = XY.uid();
-    await XY.store.putBlob(imageId, url);
+    await XY.store.putBlob(imageId, url, 'plan');
     const img = await XY.loadImage(url);
     const used = s.layers.map((l) => l.tint);
     const L = {
@@ -101,7 +101,7 @@
       });
       if (!res) return;
       const baseId = XY.uid();
-      await XY.store.putBlob(baseId, base);
+      await XY.store.putBlob(baseId, base, 'plan');
       const s = { id: XY.uid(), siteId: XY.state.currentSiteId, name: res.n || '未命名疊圖', baseName: res.b || '底圖', baseId, baseOpacity: 1, layers: [] };
       XY.state.overlays.push(s);
       await XY.store.flush();

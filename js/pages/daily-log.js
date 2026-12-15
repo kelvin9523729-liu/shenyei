@@ -138,7 +138,8 @@
   async function sheetHTML(l) {
     fix(l);
     const site = XY.store.site();
-    const photos = await Promise.all(l.photos.map((id) => XY.store.getBlob(id)));
+    // 照片不在這台手機（例如匯入的是不含照片的部分備份）就不印
+    const photos = (await Promise.all(l.photos.map((id) => XY.store.getBlob(id)))).filter(Boolean);
     const crew = l.crew.filter(keep), equip = l.equip.filter(keep);
     const pre = (s) => `<td class="pre">${esc(s || '') || '<span class="pr-none">無</span>'}</td>`;
     return `

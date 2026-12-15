@@ -161,7 +161,8 @@
       <button class="btn ghost sm" data-act="backup">${XY.icon('save')}備份</button>
       <button class="btn ghost sm tour-btn" data-act="tour">${XY.icon('info')}導引</button>
       ${XY.offlinePill()}
-    </div>`;
+    </div>
+    ${XY.backupPills ? XY.backupPills() : ''}`;
   };
 
   /* 離線狀態膠囊：已快取＝可離線使用；http 開啟＝需連線 */
@@ -172,29 +173,13 @@
     return `<span class="off-pill ${cls}">${txt}</span>`;
   };
 
-  /* 備份：匯出整個工具箱資料（含照片）為 JSON 檔 */
-  XY.backup = async () => {
-    XY.toast('備份檔產生中…');
-    const data = await XY.store.exportAll();
-    const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
-    const name = `巡邑工具箱備份_${XY.today()}.json`;
-    const file = new File([blob], name, { type: 'application/json' });
-    // 手機：可直接分享到 LINE、雲端硬碟、檔案 App
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: name }); XY.toast('已開啟分享', 'ok'); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    XY.toast('已匯出備份檔', 'ok');
-  };
+  /* 備份、匯入、備份提醒、空間提醒：見 js/backup.js */
 
   /* 頁首「切換工地」「備份」事件（全域委派） */
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-act="switch-site"]')) XY.siteDialog();
     if (e.target.closest('[data-act="backup"]')) XY.backup();
+    if (e.target.closest('[data-act="space"]')) XY.spaceDialog();
     if (e.target.closest('[data-act="tour"]') && XY.tour) XY.tour.start();
   });
 
@@ -518,6 +503,8 @@
 
   /* 照片來源：掃描文件／拍照／選擇照片，回傳 File 陣列 */
   XY.pickPhotos = async (anchor, multiple = true) => {
+    // 空間快滿：拍照前就先擋，不要拍完才說存不進去
+    if ((await XY.space.check()) && XY.space.level() === 'stop') { XY.spaceDialog(); return []; }
     const v = await XY.sourceMenu([
       { v: 'scan', icon: 'scanDoc', label: '掃描文件', sub: '自動拉正、去陰影' },
       { v: 'camera', icon: 'camera', label: '拍照' },
