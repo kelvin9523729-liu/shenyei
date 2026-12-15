@@ -4,18 +4,21 @@
   const XY = window.XY;
   const esc = XY.esc;
 
-  /* ---------- 最新更新：只顯示目前版本文字 ---------- */
+  /* ---------- 更新紀錄：所有版本各一行，預設收合，點一下展開內容 ---------- */
   function newsCard() {
     const log = XY.changelog || [];
     if (!log.length) return '';
-    const top = log[0];
     return `
       <section class="news card">
         <div class="news-h">
           <span class="news-ico">${XY.icon('megaphone')}</span>
-          <b>最新更新</b>
+          <b>更新紀錄</b>
         </div>
-        <div class="news-date">${top.date}<span>v${esc(top.ver)}・${esc(top.title)}</span></div>
+        <div class="news-vers">${log.map((e, i) => `
+          <details class="news-ver">
+            <summary><b>v${esc(e.ver)}</b><span class="nv-date">${esc(e.date.slice(5).replace('-', '/'))}</span><span class="nv-title">${esc(e.title)}</span>${i === 0 ? '<i class="nv-now">目前版本</i>' : ''}</summary>
+            <ul>${e.items.map((it) => `<li>${esc(it.text)}</li>`).join('')}</ul>
+          </details>`).join('')}</div>
       </section>`;
   }
 
