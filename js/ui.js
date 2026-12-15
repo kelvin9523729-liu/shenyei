@@ -401,28 +401,92 @@
   };
 
   /* ---------- 圖片：壓縮成 JPEG dataURL ---------- */
-  XY.fileToDataUrl = (file, maxSide = 1600, quality = 0.82) =>
-    new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onerror = reject;
-      fr.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const k = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const c = document.createElement('canvas');
-          c.width = Math.round(img.width * k);
-          c.height = Math.round(img.height * k);
-          const g = c.getContext('2d');
-          g.fillStyle = '#fff';
-          g.fillRect(0, 0, c.width, c.height);
-          g.drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', quality));
-        };
-        img.onerror = reject;
-        img.src = fr.result;
-      };
-      fr.readAsDataURL(file);
-    });
+  /* 看檔案內容（不只看副檔名）判斷格式：手機或 Windows 給的檔案類型常常是空的或不準 */
+  XY.sniffFile = async (file) => {
+    const b = new Uint8Array(await file.slice(0, 32).arrayBuffer());
+    const s = String.fromCharCode(...b);
+    const ext = ((file.name || '').match(/\.([^.]+)$/) || [, ''])[1].toLowerCase();
+    if (s.startsWith('%PDF') || (ext === 'pdf' && !b.length)) return 'pdf';
+    if (b[0] === 0xff && b[1] === 0xd8) return 'jpeg';
+    if (s.startsWith('\x89PNG')) return 'png';
+    if (s.startsWith('GIF8')) return 'gif';
+    if (s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP') return 'webp';
+    if (s.startsWith('BM')) return 'bmp';
+    if (s.startsWith('II*\x00') || s.startsWith('MM\x00*')) return 'tiff';
+    if (s.slice(4, 8) === 'ftyp' && /hei|hev|mif1|msf1|avif/.test(s.slice(8, 24))) return /avif/.test(s.slice(8, 24)) ? 'avif' : 'heic';
+    if (/^AC10\d\d/.test(s) || ext === 'dwg') return 'dwg';
+    if (/^(dxf|dwf|dgn)$/.test(ext) || /^\s*0\s*[\r\n]+\s*SECTION/.test(s)) return 'dxf';
+    if (/^\s*<(\?xml|svg)/i.test(s) || ext === 'svg') return 'svg';
+    if (s.startsWith('PK\x03\x04') || s.startsWith('\xd0\xcf\x11\xe0')) return 'office';
+    return ext || 'unknown';
+  };
+
+  const FORMAT_HELP = {
+    dwg: '這是 CAD 圖檔（DWG），手機和瀏覽器無法直接讀取。請先在 CAD 用「列印 → PDF」或另存成 PDF／JPG／PNG 再上傳。',
+    dxf: '這是 CAD 圖檔（DXF／DWF），手機和瀏覽器無法直接讀取。請先在 CAD 輸出成 PDF 或圖片再上傳。',
+    heic: '這是 iPhone 的 HEIC 照片，這個瀏覽器讀不了。請改用 iPhone 的 Safari 開啟 APP 上傳，或把照片轉成 JPG（iPhone：設定 → 相機 → 格式 →「最相容」）。',
+    avif: '這是 AVIF 圖檔，這個瀏覽器讀不了，請另存成 JPG 或 PNG 再上傳。',
+    tiff: '這是 TIFF 圖檔（常見於掃描器），這個瀏覽器讀不了。請在電腦上另存成 JPG、PNG 或 PDF 再上傳。',
+    office: '這是 Word／Excel 等文件檔，不是圖片。請先另存成 PDF 再上傳。',
+  };
+
+  // 把已解碼的圖畫到白底畫布並壓縮成 JPEG；太大的圖先縮小，避免手機記憶體不夠
+  function drawToJpeg(src, w, h, maxSide, quality) {
+    const k = Math.min(1, maxSide / Math.max(w, h));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(src, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', quality);
+    if (!/^data:image\/jpeg;base64,./.test(url)) throw XY.userError('圖太大，手機記憶體不夠處理。請先把圖縮小（例如長邊 6000 像素以內）或改用 PDF 再上傳。');
+    return url;
+  }
+
+  const viaImg = (file) => new Promise((resolve, reject) => {
+    const u = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { resolve({ src: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, done: () => URL.revokeObjectURL(u) }); };
+    img.onerror = () => { URL.revokeObjectURL(u); reject(new Error('decode')); };
+    img.src = u;
+  });
+
+  /* 圖片：解碼 → 縮小 → 壓縮成 JPEG dataURL；讀不了時用中文說明是什麼格式、該怎麼做 */
+  XY.fileToDataUrl = async (file, maxSide = 1600, quality = 0.82) => {
+    const kind = await XY.sniffFile(file);
+    if (FORMAT_HELP[kind] && !/heic|avif|tiff/.test(kind)) throw XY.userError(FORMAT_HELP[kind]);
+    if (kind === 'pdf') throw XY.userError('這是 PDF 檔，請改從「附加檔案」上傳（會取第 1 頁）。');
+    // 1. createImageBitmap：解碼快、支援格式多，也比較不吃記憶體
+    if (window.createImageBitmap && kind !== 'svg') {
+      try {
+        const bmp = await createImageBitmap(file);
+        try { return drawToJpeg(bmp, bmp.width, bmp.height, maxSide, quality); } finally { bmp.close && bmp.close(); }
+      } catch (e) { if (e.userMsg) throw e; /* 換下一種方式 */ }
+    }
+    // 2. 一般 <img> 解碼（Safari 可讀 HEIC、TIFF）
+    try {
+      const r = await viaImg(file);
+      try {
+        // SVG 沒有寫尺寸時給個預設大小
+        const w = r.w || 2000, h = r.h || 1414;
+        return drawToJpeg(r.src, w, h, Math.max(maxSide, kind === 'svg' ? 3000 : 0), quality);
+      } finally { r.done(); }
+    } catch (e) {
+      if (e.userMsg) throw e;
+      if (FORMAT_HELP[kind]) throw XY.userError(FORMAT_HELP[kind]);
+      if (!file.size) throw XY.userError('檔案是空的（0 KB），可能還沒從雲端下載到手機。請先在雲端 App 下載後再選。');
+      throw XY.userError(`這個檔案（${kind === 'unknown' ? '無法辨識的格式' : kind.toUpperCase() + ' 格式'}）無法當成圖片讀取，可能檔案損壞或不是圖片。請改用 JPG、PNG 或 PDF。`);
+    }
+  };
+
+  /* 圖面：PDF 取第 1 頁；其他當圖片讀（長邊 3000 像素） */
+  XY.readDrawingFile = async (file) => {
+    const kind = await XY.sniffFile(file);
+    if (kind === 'pdf') return XY.pdfToDataUrl(file);
+    return XY.fileToDataUrl(file, 3000, 0.88);
+  };
 
   /* PDF 第一頁轉圖（pdf.js 由離線快取提供；首次安裝時若沒網路則提示改用照片） */
   const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -446,7 +510,13 @@
       }
     }
     const buf = await file.arrayBuffer();
-    const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    let pdf;
+    try {
+      pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+    } catch (e) {
+      if (e && e.name === 'PasswordException') throw XY.userError('這個 PDF 有設密碼，請先解除密碼（或另存一份沒有密碼的 PDF）再上傳。');
+      throw XY.userError('PDF 檔無法開啟，可能檔案損壞或沒有下載完整。請重新下載或另存一份 PDF 再試。');
+    }
     const page = await pdf.getPage(1);
     const v0 = page.getViewport({ scale: 1 });
     const scale = Math.min(4, 2600 / Math.max(v0.width, v0.height));
@@ -538,7 +608,13 @@
         const files = await XY.pickPhotos(e.target.closest('.ph-add'));
         for (const f of files) {
           const id = XY.uid();
-          await XY.store.putBlob(id, await XY.fileToDataUrl(f, 1400, 0.78));
+          try {
+            await XY.store.putBlob(id, await XY.fileToDataUrl(f, 1400, 0.78));
+          } catch (err) {
+            // putBlob 自己會提示；讀圖失敗在這裡說明，其他照片照常加入
+            if (!/太大|空間/.test(err.message)) XY.toast(`「${f.name}」無法加入：${err.userMsg ? err.message : '照片讀取失敗'}`, 'bad');
+            continue;
+          }
           ids.push(id);
         }
         await draw();

@@ -24,9 +24,10 @@
     XY.lastFileName = f.name.replace(/\.[^.]+$/, ''); // 供自動判斷樓層／類別
     XY.toast('圖面處理中…');
     try {
-      return f.type === 'application/pdf' ? await XY.pdfToDataUrl(f) : await XY.fileToDataUrl(f, 3000, 0.88);
+      return await XY.readDrawingFile(f);
     } catch (e) {
-      XY.toast(e.message || '圖檔讀取失敗', 'bad');
+      // 讀不了：用對話框說明原因（提示訊息太短看不完）
+      XY.modal({ title: '這個檔案無法當成圖面', body: `<p>${esc(e.userMsg ? e.message : '圖檔讀取失敗（' + (e.message || '未知原因') + '），請改用 JPG、PNG 或 PDF。')}</p><p class="muted" style="font-size:.82rem">檔案：${esc(f.name || '')}（${(f.size / 1048576).toFixed(1)} MB）</p>`, actions: [{ label: '知道了', value: null }] });
       return null;
     }
   }
