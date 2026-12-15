@@ -33,7 +33,7 @@
   const itemTime = (x) => (x && (x.updatedAt || x.createdAt)) || 0;
   const sigOf = (x) => { const { updatedAt, ...rest } = x; return JSON.stringify(rest); };
   const fmtTime = (t) => { const d = new Date(t), p = (v) => String(v).padStart(2, '0'); return `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`; };
-  const mb = (bytes) => (bytes > 0 && bytes < 104858 ? '不到 0.1' : (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0));
+  const mb = (bytes) => (!bytes ? '0' : bytes < 104858 ? '不到 0.1' : (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0));
   // 讓出畫面更新進度：用 MessageChannel（切到背景時不會被瀏覽器拖慢），且最多每 60 毫秒讓一次
   const ch = new MessageChannel(), waiting = [];
   ch.port1.onmessage = () => { const r = waiting.shift(); if (r) r(); };
@@ -372,12 +372,16 @@
     };
   }
 
-  /* 檢查一份備份，算出合併結果（還沒寫入） */
-  async function analyze(file, prog) {
+  /* 檢查一份備份，算出匯入結果（還沒寫入）
+     how：merge＝合併（比新舊，不刪手機上的資料）；replace＝完全取代（結果只剩備份裡的資料） */
+  async function analyze(file, prog, how = 'merge') {
     const { data, has, get, head, size } = file;
     if (!data || typeof data !== 'object' || !data.state || typeof data.state !== 'object') throw XY.userError('這不是巡邑工具箱的備份檔（找不到資料內容）。');
     const inc = data.state;
-    const merged = JSON.parse(JSON.stringify(XY.state));
+    const replace = how === 'replace';
+    const merged = replace
+      ? Object.assign(XY.store.defaultState(), { lang: XY.state.lang, currentSiteId: XY.state.currentSiteId })
+      : JSON.parse(JSON.stringify(XY.state));
     const rows = {};
     const changed = XY.store.defaultState();
     const addKeys = new Set(); // 這次是「新增」的資料（其餘 changed 為覆蓋）
@@ -439,7 +443,14 @@
     }
     const tot = { add: 0, over: 0, older: 0, same: 0 };
     Object.values(rows).forEach((r) => Object.keys(tot).forEach((k) => (tot[k] += r[k])));
-    return { merged, changed, addKeys, rows, tot, bad, badWhy, badImg, fixedFields, missing, write, writeBytes, get, data };
+    // 完全取代：手機上有、備份裡沒有的資料會被移除
+    const removed = {};
+    let removedN = 0;
+    if (replace) for (const list of XY.store.ID_LISTS) {
+      const keep = new Set(merged[list].map((x) => XY.store.keyOf(list, x)));
+      for (const x of XY.state[list] || []) if (!keep.has(XY.store.keyOf(list, x))) { removedN++; removed[list] = (removed[list] || 0) + 1; }
+    }
+    return { how, merged, changed, addKeys, rows, tot, bad, badWhy, badImg, fixedFields, missing, write, writeBytes, get, data, removed, removedN };
   }
 
   /* ---------- 9. 匯入預覽 ---------- */
@@ -447,7 +458,38 @@
     const d = p.data;
     const kind = d.format === 'xunyi-backup' ? (d.mode === 'full' ? '完整備份' : '部分備份（不含全部照片）') : '舊版備份檔';
     const rows = Object.entries(p.rows).filter(([, r]) => r.add + r.over + r.older); // 只列有變動的類別
-    return `
+    const modeBar = `<div class="imp-mode">
+        <button type="button" data-how="merge" class="${p.how === 'merge' ? 'on' : ''}"><b>合併（建議）</b><small>比較新舊，只補上較新的，不刪手機上的資料</small></button>
+        <button type="button" data-how="replace" class="${p.how === 'replace' ? 'on danger' : ''}"><b>完全取代</b><small>手機上的資料整份換成備份內容（換手機、整台還原用）</small></button>
+      </div>`;
+    const badNotes = `
+        ${p.bad ? `<li class="bad">${p.bad} 筆資料格式不對，已略過：${Object.entries(p.badWhy).map(([k, v]) => `${esc(k)} ${v} 筆`).join('、')}</li>` : ''}
+        ${p.badImg ? `<li class="bad">${p.badImg} 張圖片不是正確的圖片檔或太大，已略過</li>` : ''}
+        ${p.fixedFields ? `<li>有 ${p.fixedFields} 個欄位格式不對（例如日期不是「年-月-日」），已清空該欄，其餘內容照常匯入</li>` : ''}
+        ${p.missing ? `<li>${p.missing} 張照片不在備份檔內${d.mode && d.mode !== 'full' ? '（部分備份本來就不含全部照片）' : ''}，匯入後會顯示空白</li>` : ''}`;
+    if (p.how === 'replace') {
+      const listRows = XY.store.ID_LISTS.map((k) => [k, (XY.state[k] || []).length, p.merged[k].length, p.removed[k] || 0]).filter(([, a, b]) => a || b);
+      const total = XY.store.ID_LISTS.reduce((n, k) => n + p.merged[k].length, 0);
+      return `${modeBar}
+      <p class="muted" style="margin:0 0 8px;font-size:.84rem">檔案：${esc(fileName)}<br>${d.at ? `備份時間：${fmtTime(d.at)}・` : ''}${kind}</p>
+      <div class="imp-sum">
+        <div class="over"><b>${p.merged.sites.length}</b><span>取代後工地數</span></div>
+        <div class="add"><b>${total}</b><span>取代後資料筆數</span></div>
+        <div class="bad"><b>${p.removedN}</b><span>手機上會被移除</span></div>
+        <div class="bad"><b>${p.bad + p.badImg}</b><span>格式不對略過</span></div>
+        <div class="miss"><b>${p.missing}</b><span>缺圖</span></div>
+      </div>
+      <table class="imp-table"><thead><tr><th>資料</th><th>手機上現在</th><th>取代後</th><th>會被移除</th></tr></thead><tbody>
+        ${listRows.map(([k, a, b, r]) => `<tr><td>${LIST_NAMES[k]}</td><td>${a}</td><td>${b}</td><td>${r ? `<b style="color:var(--bad)">${r}</b>` : ''}</td></tr>`).join('')}
+      </tbody></table>
+      <ul class="imp-notes">
+        <li class="bad">完全取代不比新舊：手機上有、備份裡沒有的資料（共 ${p.removedN} 筆）會被移除，手機上較新的修改也會被備份內容取代</li>
+        <li>會寫入 ${p.write.length} 張照片與圖面（約 ${mb(p.writeBytes * 0.75)} MB）</li>
+        ${badNotes}
+        <li>取代前會自動保留一份目前資料，可從首頁「資料備份 → 更新前資料」換回來</li>
+      </ul>`;
+    }
+    return `${modeBar}
       <p class="muted" style="margin:0 0 8px;font-size:.84rem">檔案：${esc(fileName)}<br>${d.at ? `備份時間：${fmtTime(d.at)}・` : ''}${kind}</p>
       <div class="imp-sum">
         <div class="add"><b>${p.tot.add}</b><span>新增</span></div>
@@ -462,10 +504,7 @@
       <ul class="imp-notes">
         ${p.tot.same ? `<li>另有 ${p.tot.same} 筆與手機上完全相同，不用動</li>` : ''}
         <li>會寫入 ${p.write.length} 張照片與圖面（約 ${mb(p.writeBytes * 0.75)} MB）</li>
-        ${p.bad ? `<li class="bad">${p.bad} 筆資料格式不對，已略過：${Object.entries(p.badWhy).map(([k, v]) => `${esc(k)} ${v} 筆`).join('、')}</li>` : ''}
-        ${p.badImg ? `<li class="bad">${p.badImg} 張圖片不是正確的圖片檔或太大，已略過</li>` : ''}
-        ${p.fixedFields ? `<li>有 ${p.fixedFields} 個欄位格式不對（例如日期不是「年-月-日」），已清空該欄，其餘內容照常匯入</li>` : ''}
-        ${p.missing ? `<li>${p.missing} 張照片不在備份檔內${d.mode && d.mode !== 'full' ? '（部分備份本來就不含全部照片）' : ''}，匯入後會顯示空白</li>` : ''}
+        ${badNotes}
         ${p.tot.older ? '<li>「跳過較舊」：同一份表手機上改得比備份還新，保留手機上的</li>' : ''}
         <li>匯入前會自動保留一份目前資料，可從首頁「更新前資料」還原</li>
       </ul>`;
@@ -475,20 +514,57 @@
     const [f] = await XY.pickFile('application/json,.json');
     if (!f) return;
     const box = busy('檢查備份檔中…');
-    let p;
+    let file;
+    const plans = {}; // 兩種方式的分析結果，切換時不用重新讀檔
+    const plan = async (how) => {
+      if (plans[how]) return plans[how];
+      const b = busy(how === 'replace' ? '計算完全取代的結果…' : '檢查備份檔中…');
+      try { return (plans[how] = await analyze(file, (t, v) => b.set(t, v), how)); } finally { b.remove(); }
+    };
     try {
       box.set('讀取檔案…');
-      const prog = (t, v) => box.set(t, v);
-      p = await analyze(await readBackupFile(f, prog), prog);
+      file = await readBackupFile(f, (t, v) => box.set(t, v));
+      box.remove();
+      await plan('merge');
     } catch (e) {
       box.remove();
       return XY.modal({ title: '無法匯入', body: `<p>${esc(e.userMsg ? e.message : '檢查備份檔時發生錯誤（' + (e.message || '未知') + '）。')}</p><p class="muted" style="font-size:.84rem">手機上的資料沒有任何變動。</p>`, actions: [{ label: '知道了', value: null }] });
     }
-    box.remove();
 
-    const nothing = !p.tot.add && !p.tot.over && !p.write.length;
-    if (nothing) {
-      return XY.modal({ title: '匯入前確認', wide: true, body: previewHTML(p, f.name) + '<p class="bk-note">沒有需要匯入的資料：手機上已經是最新的。</p>', actions: [{ label: '關閉', value: null }] });
+    // 預覽：可在「合併／完全取代」之間切換，按兩次確定才寫入
+    let how = 'merge', p;
+    for (;;) {
+      p = await plan(how);
+      const replace = how === 'replace';
+      const nothing = !replace && !p.tot.add && !p.tot.over && !p.write.length;
+      const noSite = replace && !p.merged.sites.length;
+      let armed = false;
+      const r = await XY.modal({
+        title: '匯入前確認',
+        wide: true,
+        body: previewHTML(p, f.name) + (nothing ? '<p class="bk-note">合併：沒有需要匯入的資料，手機上已經是最新的。若要整份換成備份內容，請選「完全取代」。</p>' : '')
+          + (noSite ? '<p class="bk-note bad">備份裡沒有任何可用的工地，不能用來完全取代。</p>' : ''),
+        actions: nothing || noSite ? [{ label: '關閉', value: false }] : [
+          { label: '取消', value: false },
+          {
+            label: replace ? '完全取代' : '確定匯入',
+            cls: replace ? 'danger' : 'primary',
+            onClick: (w) => {
+              if (armed) return true;
+              armed = true;
+              const b = w.querySelector('.modal-foot [data-i="1"]');
+              b.textContent = replace ? `再按一次完全取代（移除 ${p.removedN} 筆）` : `再按一次確定匯入（新增 ${p.tot.add}、覆蓋 ${p.tot.over}）`;
+              b.classList.remove('primary');
+              b.classList.add('danger');
+              return false;
+            },
+          },
+        ],
+        onMount: (w, close) => w.querySelectorAll('.imp-mode [data-how]').forEach((b) => (b.onclick = () => { if (b.dataset.how !== how) close('how:' + b.dataset.how); })),
+      });
+      if (typeof r === 'string' && r.startsWith('how:')) { how = r.slice(4); continue; } // 切換方式後重新顯示
+      if (!r) return;
+      break;
     }
 
     // 空間預估：寫入後超過 95% 就先擋下
@@ -496,29 +572,6 @@
     if (sp && (sp.usage + p.writeBytes * 0.75) / sp.quota >= XY.space.STOP) {
       return XY.modal({ title: '手機空間不夠', body: `<p>這次要寫入約 ${mb(p.writeBytes * 0.75)} MB，寫入後手機空間會超過 95%，為避免只寫入一半，這次不匯入。</p><p class="muted">請先清出空間，或請對方改用「只放最近 1 個月的照片」重新備份。</p>`, actions: [{ label: '知道了', value: null }] });
     }
-
-    let armed = false;
-    const go = await XY.modal({
-      title: '匯入前確認',
-      wide: true,
-      body: previewHTML(p, f.name),
-      actions: [
-        { label: '取消', value: false },
-        {
-          label: '確定匯入',
-          onClick: (w) => {
-            if (armed) return true;
-            armed = true;
-            const b = w.querySelector('.modal-foot [data-i="1"]');
-            b.textContent = `再按一次確定匯入（新增 ${p.tot.add}、覆蓋 ${p.tot.over}）`;
-            b.classList.remove('primary');
-            b.classList.add('danger');
-            return false;
-          },
-        },
-      ],
-    });
-    if (!go) return;
 
     /* 10. 全部檢查完才寫入：
        先一張一張寫入照片（都是新照片，還沒有任何資料用到它們），最後資料一次寫入；
@@ -565,6 +618,16 @@
     box2.remove();
     XY.render();
     XY.paintBackupPills();
+    if (p.how === 'replace') {
+      const total = XY.store.ID_LISTS.reduce((n, k) => n + XY.state[k].length, 0);
+      return XY.modal({
+        title: '已完全取代',
+        body: `<p>手機上的資料已換成備份內容：目前共 <b>${XY.state.sites.length}</b> 個工地、<b>${total}</b> 筆資料，寫入照片與圖面 <b>${realImg}</b> 張。</p>
+          <p class="muted" style="font-size:.84rem">移除 ${p.removedN} 筆、格式不對 ${p.bad + p.badImg + badLate} 筆、缺圖 ${p.missing} 張。<br>
+          取代前的資料已自動保留，若要換回來：首頁「資料備份 → 更新前資料」→「匯入前的資料」→ 還原。</p>`,
+        actions: [{ label: '好', value: null }],
+      });
+    }
     await XY.modal({
       title: '匯入完成',
       body: `<p>實際寫入：新增 <b>${realAdd}</b> 筆、覆蓋 <b>${realOver}</b> 筆、照片與圖面 <b>${realImg}</b> 張。</p>

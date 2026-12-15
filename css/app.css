@@ -1018,3 +1018,10 @@ body.locked { overflow: hidden; }
 .imp-notes { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: .8rem; color: var(--muted); }
 .imp-notes .bad { color: var(--bad); }
 @media (max-width: 420px) { .imp-sum { grid-template-columns: repeat(3, 1fr); } }
+.imp-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 12px; }
+.imp-mode button { display: grid; gap: 2px; text-align: left; padding: 9px 11px; border-radius: 12px; border: 1.5px solid var(--line-2); background: #fff; cursor: pointer; font: inherit; color: var(--ink); }
+.imp-mode button b { font-size: .9rem; }
+.imp-mode button small { font-size: .72rem; color: var(--muted); line-height: 1.35; }
+.imp-mode button.on { border-color: #4f46e5; background: rgba(79, 70, 229, .06); box-shadow: 0 0 0 2px rgba(79, 70, 229, .15); }
+.imp-mode button.on.danger { border-color: var(--bad); background: var(--bad-bg); box-shadow: 0 0 0 2px rgba(229, 72, 77, .15); }
+.imp-mode button.on.danger b { color: var(--bad); }
