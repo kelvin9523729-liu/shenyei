@@ -25,8 +25,8 @@
           ${isNew ? '<span class="news-new">NEW</span>' : ''}
         </div>
         <div class="news-date">${top.date}<span>v${esc(top.ver)}・${esc(top.title)}</span></div>
-        ${newsItems(top.items)}
-        <button class="btn ghost sm" id="news-all">查看全部更新</button>
+        ${newsItems(top.items.slice(0, 4))}
+        <button class="btn ghost sm" id="news-all">${top.items.length > 4 ? `還有 ${top.items.length - 4} 項・` : ''}查看全部更新</button>
       </section>`;
   }
 
