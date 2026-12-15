@@ -158,6 +158,7 @@
           <b>資料備份</b>
           <small>資料只存在這台裝置的瀏覽器中，建議每週匯出一次完整備份。匯入時會比對新舊，舊備份不會蓋掉新資料。</small>
           ${XY.backupStatusHTML()}
+          <small class="bk-types">匯入：${XY.FILE_TYPES.backup}</small>
         </div>
         <div class="btn-row">
           <button class="btn ghost sm" id="bk-out">${XY.icon('download')}匯出</button>

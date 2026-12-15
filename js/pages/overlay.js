@@ -77,6 +77,7 @@
       <div class="page">
         <p class="lead">以建築圖為底，最多再疊 4 張結構、機電、消防圖，各自換色、調深淺、微調位置，找出管線、設備與梁柱的衝突。</p>
         ${sets.length ? `
+          ${XY.fileTypesHTML('drawing')}
           <div class="toolbar"><span class="muted">${sets.length} 組疊圖</span><button class="btn primary sm" id="add">${XY.icon('plus')}新增疊圖</button></div>
           <div class="plan-grid">${sets.map((s, i) => `
             <a class="plan-card" href="#/overlay/${s.id}">
@@ -86,6 +87,7 @@
             </a>`).join('')}</div>` : `
           <div class="empty-state big">${XY.icon('layers')}<p>還沒有疊圖</p>
             <small>先選底圖（例如建築平面圖），進去後按「加一張圖」疊上結構、水電、消防圖。疊圖會自動轉成彩色線條，拖曳即可對位。</small>
+            ${XY.fileTypesHTML('drawing')}
             <button class="btn primary" id="add">${XY.icon('plus')}新增第一組疊圖</button></div>`}
       </div>`;
     app.querySelector('#add').onclick = async () => {

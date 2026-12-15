@@ -53,7 +53,7 @@
       BACKUP,
     ],
     'plan-notes': [
-      { sel: '#up', title: '上傳平面圖', text: '可上傳圖片或 PDF；樓層與專業類別會依檔名自動判斷，也可自己修改。' },
+      { sel: '#up', title: '上傳平面圖', text: '可上傳 JPG、PNG、WebP、SVG 或 PDF（取第 1 頁）；CAD 圖請先轉成 PDF。樓層與專業類別會依檔名自動判斷，也可自己修改。' },
       { sel: '.floor-h', title: '依樓層分組', text: '圖面按 RF → 1F → B1F 排列，同樓層的建築、結構、機電圖放在一起。' },
       { sel: '.plan-card', title: '圖面卡片', text: '彩色字是專業類別；圓形數字是標記數，藍色代表還有待改善，綠色代表全部完成。' },
       BACKUP,

@@ -47,6 +47,7 @@
       { v: 'scan', icon: 'scanDoc', label: '掃描文件', sub: '先拉正去陰影再辨識，最準' },
       { v: 'camera', icon: 'camera', label: '拍照' },
       { v: 'photo', icon: 'image', label: '選擇照片' },
+      { note: '可上傳：' + XY.FILE_TYPES.photo },
     ], anchor);
     if (!v) return null;
     let url = null;

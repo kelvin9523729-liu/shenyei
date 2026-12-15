@@ -12,14 +12,15 @@
         { v: 'camera', icon: 'camera', label: '拍照', sub: '直接拍照，不做處理' },
         { v: 'photo', icon: 'image', label: '選擇照片', sub: '從相簿挑選' },
         '-',
-        { v: 'file', icon: 'file', label: '附加檔案', sub: '圖檔或 PDF（PDF 取第 1 頁）' },
+        { v: 'file', icon: 'file', label: '附加檔案', sub: 'JPG、PNG、WebP、SVG 或 PDF（PDF 取第 1 頁）' },
+        { note: '不支援：' + XY.FILE_TYPES.no },
       ], anchor || (document.activeElement && document.activeElement.closest('button')));
       if (!mode) return null;
     }
     if (mode === 'scan') return XY.scanDrawing();
     const [f] = mode === 'camera' ? await XY.pickFile('image/*', false, true)
       : mode === 'photo' ? await XY.pickFile('image/*')
-      : await XY.pickFile('image/*,application/pdf');
+      : await XY.pickFile('image/*,application/pdf,.pdf,.svg');
     if (!f) return null;
     XY.lastFileName = f.name.replace(/\.[^.]+$/, ''); // 供自動判斷樓層／類別
     XY.toast('圖面處理中…');
@@ -132,6 +133,7 @@
       ${XY.pageHeader('平面圖巡查筆記')}
       <div class="page">
         <p class="lead">上傳平面圖後，在圖上點位置記錄問題、照片與負責單位，一路追蹤到改善完成。</p>
+        ${XY.fileTypesHTML('drawing', '<br>也可以直接用手機拍紙本圖（掃描文件）。')}
         ${plans.length ? `
           <div class="toolbar"><span class="muted">${plans.length} 張圖面・${groups.size} 個樓層</span><button class="btn primary sm" id="up">${XY.icon('plus')}上傳平面圖</button></div>
           ${[...groups.entries()].map(([f, list]) => `
@@ -140,7 +142,6 @@
           <div class="empty-state big">
             ${XY.icon('pin')}
             <p>還沒有平面圖</p>
-            <small>可上傳圖片或 PDF（取第一頁），也可以直接用手機拍紙本圖。</small>
             <button class="btn primary" id="up">${XY.icon('plus')}上傳第一張平面圖</button>
           </div>`}
       </div>`;

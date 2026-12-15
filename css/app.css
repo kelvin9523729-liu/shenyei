@@ -1025,3 +1025,9 @@ body.locked { overflow: hidden; }
 .imp-mode button.on { border-color: #4f46e5; background: rgba(79, 70, 229, .06); box-shadow: 0 0 0 2px rgba(79, 70, 229, .15); }
 .imp-mode button.on.danger { border-color: var(--bad); background: var(--bad-bg); box-shadow: 0 0 0 2px rgba(229, 72, 77, .15); }
 .imp-mode button.on.danger b { color: var(--bad); }
+.ftypes { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 8px 12px; border-radius: 12px; background: rgba(79, 70, 229, .06); color: var(--muted); font-size: .78rem; line-height: 1.5; text-align: left; }
+.ftypes svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: #4f46e5; }
+.ftypes b { color: var(--ink); }
+.empty-state .ftypes { margin: 4px auto 10px; max-width: 420px; }
+.sm-note { margin: 4px 14px 2px; font-size: .74rem; color: var(--muted); line-height: 1.45; }
+.bk-types { display: block; margin-top: 4px; }

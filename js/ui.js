@@ -401,6 +401,15 @@
   };
 
   /* ---------- 圖片：壓縮成 JPEG dataURL ---------- */
+  /* 可上傳的檔案類型（各頁統一說明） */
+  XY.FILE_TYPES = {
+    drawing: 'JPG、PNG、WebP、SVG 圖檔，或 PDF（取第 1 頁）',
+    photo: 'JPG、PNG、WebP 照片（iPhone 用 Safari 開啟時 HEIC 會自動轉換）',
+    no: 'CAD（DWG／DXF）、TIFF、Word／Excel 請先另存成 PDF 或 JPG',
+    backup: '本 APP 匯出的備份檔（.json）',
+  };
+  XY.fileTypesHTML = (kind, extra = '') => `<div class="ftypes">${XY.icon('file')}<span><b>可上傳：</b>${XY.FILE_TYPES[kind]}${kind === 'backup' ? '' : `<br><b>不支援：</b>${XY.FILE_TYPES.no}`}${extra}</span></div>`;
+
   /* 看檔案內容（不只看副檔名）判斷格式：手機或 Windows 給的檔案類型常常是空的或不準 */
   XY.sniffFile = async (file) => {
     const b = new Uint8Array(await file.slice(0, 32).arrayBuffer());
@@ -548,7 +557,7 @@
     new Promise((resolve) => {
       const wrap = document.createElement('div');
       wrap.className = 'sm-wrap';
-      wrap.innerHTML = `<div class="sm-menu" role="menu">${items.map((it) => (it === '-' ? '<hr>' : `
+      wrap.innerHTML = `<div class="sm-menu" role="menu">${items.map((it) => (it === '-' ? '<hr>' : it.note ? `<p class="sm-note">${it.note}</p>` : `
         <button class="sm-item" role="menuitem" data-v="${it.v}">${XY.icon(it.icon)}<span><b>${it.label}</b>${it.sub ? `<small>${it.sub}</small>` : ''}</span></button>`)).join('')}
         <button class="sm-cancel">取消</button></div>`;
       document.body.appendChild(wrap);
@@ -579,6 +588,7 @@
       { v: 'scan', icon: 'scanDoc', label: '掃描文件', sub: '自動拉正、去陰影' },
       { v: 'camera', icon: 'camera', label: '拍照' },
       { v: 'photo', icon: 'image', label: '選擇照片' },
+      { note: '可上傳：' + XY.FILE_TYPES.photo },
     ], anchor);
     if (v === 'scan') {
       const url = await XY.scanDrawing();
