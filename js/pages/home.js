@@ -4,28 +4,18 @@
   const XY = window.XY;
   const esc = XY.esc;
 
-  /* ---------- 最新更新 ---------- */
-  const SEEN_KEY = 'xunyi-news-seen';
-  const seenVer = () => { try { return localStorage.getItem(SEEN_KEY) || ''; } catch (_) { return ''; } };
-  const markSeen = (v) => { try { localStorage.setItem(SEEN_KEY, v); } catch (_) { /* 無痕模式略過 */ } };
-
-  const newsItems = (items) => `<ul class="news-list">${items.map((it) => `
-    <li>${XY.icon(it.icon || 'info')}<span>${esc(it.text)}</span></li>`).join('')}</ul>`;
-
+  /* ---------- 最新更新：只顯示目前版本文字 ---------- */
   function newsCard() {
     const log = XY.changelog || [];
     if (!log.length) return '';
     const top = log[0];
-    const isNew = seenVer() !== top.ver;
     return `
       <section class="news card">
         <div class="news-h">
           <span class="news-ico">${XY.icon('megaphone')}</span>
           <b>最新更新</b>
-          ${isNew ? '<span class="news-new">NEW</span>' : ''}
         </div>
         <div class="news-date">${top.date}<span>v${esc(top.ver)}・${esc(top.title)}</span></div>
-        <button class="btn ghost sm" id="news-all">查看更新內容</button>
       </section>`;
   }
 
@@ -76,23 +66,6 @@
     });
   }
 
-  async function showAllNews(app) {
-    const log = XY.changelog || [];
-    markSeen(log[0].ver);
-    const badge = app.querySelector('.news-new');
-    if (badge) badge.remove();
-    await XY.modal({
-      title: '全部更新紀錄',
-      wide: true,
-      body: `<div class="news-all">${log.map((e) => `
-        <section>
-          <div class="news-date">${e.date}<span>v${esc(e.ver)}・${esc(e.title)}</span></div>
-          ${newsItems(e.items)}
-        </section>`).join('')}</div>`,
-      actions: [{ label: '關閉', value: null }],
-    });
-  }
-
   XY.route('', async (app) => {
     const site = XY.store.site();
     const defects = XY.store.bySite('defects');
@@ -126,7 +99,7 @@
         </div>
         <div class="hero-main">
           <div class="mascot-wrap">${XY.mascot(150)}</div>
-          <h1 class="brand"><span>工地</span><b class="brand-tb">巡查箱${XY.changelog && XY.changelog[0] ? `<button class="ver-badge" id="ver-badge" title="查看更新內容">v${XY.esc(XY.changelog[0].ver)}</button>` : ''}</b></h1>
+          <h1 class="brand"><span>工地</span><b class="brand-tb">巡查箱${XY.changelog && XY.changelog[0] ? `<span class="ver-badge">v${XY.esc(XY.changelog[0].ver)}</span>` : ''}</b></h1>
           <p class="tagline">隨帶隨查　無所不能</p>
         </div>
         <div class="stats">
@@ -171,10 +144,6 @@
     `;
     if (XY.pwa.offlineReady) XY.pwa.paint();
 
-    const allBtn = app.querySelector('#news-all');
-    if (allBtn) allBtn.onclick = () => showAllNews(app);
-    const vb = app.querySelector('#ver-badge');
-    if (vb) vb.onclick = () => showAllNews(app);
 
     // 即時時鐘：每秒更新；離開首頁就停止；跨過午夜時日期也跟著換
     clearInterval(XY._clock);

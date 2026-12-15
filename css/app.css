@@ -107,7 +107,7 @@ sub { font-size: .7em; }
   border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; background: rgba(255, 138, 91, .22);
   color: #ffd0b5; font: 800 .72rem/1.5 var(--font); letter-spacing: .02em; text-shadow: none; cursor: pointer;
 }
-.ver-badge:hover { background: rgba(255, 138, 91, .4); }
+.ver-badge { cursor: default; }
 .brand span {
   background: linear-gradient(180deg, #fffbe6, #ffe27a 55%, #ffc23d);
   -webkit-background-clip: text;
